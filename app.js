@@ -208,7 +208,7 @@ function guideCards(g) {
   const links = g.sources.map(([k, url]) => { const li = el('li'), a = el('a', k); a.href = url; a.target = '_blank'; a.rel = 'noopener'; li.append(a); return li; });
   return [
     card('一句話重點', el('p', g.summary)), card('基本資料', facts), card('現場看什麼', list(look)),
-    card('歷史故事', list(g.story.map((t) => el('li', t)))), card('說法不一致的地方', list(g.differ.map((t) => el('li', t)))),
+    card('歷史故事', ...g.story.map((t) => el('p', t))),
     card('資料來源', list(links), el('p', `查詢日期：${g.checked}。開啟連結需要網路。`, 'note'))
   ];
 }
