@@ -275,7 +275,7 @@ function route() {
   $('home').hidden = !!p; $('detail').hidden = !p;
   if (!p) { unloadAudio(); scrollTo(0, homeScroll); return; }
   $('title').textContent = p.name; $('local').textContent = p.local;
-  $('body').replaceChildren(...(p.guide ? guideCards(p.guide) : [card('導覽尚未製作', el('p', '測試版只做了卡爾塔米諾宣禮塔。'))]));
+  $('body').replaceChildren(...(p.guide ? guideCards(p.guide) : [card('導覽尚未製作', el('p', '這個景點的導覽還沒做好。請回景點清單，選標示「有導覽」的景點。'))]));
   showAudio(p); scrollTo(0, 0); $('title').focus({ preventScroll: true });
 }
 $('back').onclick = () => { location.hash = ''; };

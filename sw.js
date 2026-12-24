@@ -1,6 +1,6 @@
 // 每次發布新版都要把版本號加一，手機才會換成新檔案
 const PREFIX = 'khiva-guide-';
-const CACHE = PREFIX + 'v3';
+const CACHE = PREFIX + 'v4';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'places.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
