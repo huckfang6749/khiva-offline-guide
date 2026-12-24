@@ -118,24 +118,65 @@ function store(mode, run) {
 }
 const player = $('player');
 let current = null, objectUrl = null;
+let audioData = null, track = null; // track：正在播第幾段，-1 是全部
+const BYTES_PER_SECOND = 8000; // 語音固定 64 kbps
 const audioKey = (p) => `${p.id}-v${p.guide.audio.version}`;
 const megabytes = (n) => `${(n / 1e6).toFixed(1)} MB`;
 
 function unloadAudio() {
   player.pause(); player.removeAttribute('src'); player.load();
   if (objectUrl) URL.revokeObjectURL(objectUrl);
-  objectUrl = null;
+  objectUrl = audioData = track = null;
+  showPlaying();
 }
 function loadAudio(p, buffer) {
   unloadAudio();
-  objectUrl = URL.createObjectURL(new Blob([buffer], { type: 'audio/mpeg' }));
-  player.src = objectUrl;
+  audioData = buffer;
+  setTrack(-1);
   $('audiostate').textContent = '✓ 語音已存在手機，可以離線播放';
-  player.hidden = $('remove').hidden = false; $('download').hidden = true;
+  player.hidden = $('remove').hidden = $('playall').hidden = false; $('download').hidden = true;
+  showPlaying();
 }
+
+// 一個景點一個語音檔，各段依序接在一起；只播一段時切出那一段
+const partStart = (g, i) => g.parts.slice(0, i).reduce((sum, x) => sum + x.bytes, 0);
+function setTrack(i) {
+  const g = current.guide, start = i < 0 ? 0 : partStart(g, i), end = i < 0 ? g.audio.bytes : start + g.parts[i].bytes;
+  if (objectUrl) URL.revokeObjectURL(objectUrl);
+  objectUrl = URL.createObjectURL(new Blob([audioData.slice(start, end)], { type: 'audio/mpeg' }));
+  track = i; player.src = objectUrl;
+}
+function toggleTrack(i) {
+  if (track === i && !player.paused) { player.pause(); return; }
+  if (track !== i) setTrack(i);
+  player.play().catch((err) => {
+    if (err.name !== 'AbortError') $('audiostate').textContent = '沒有開始播放，請再按一次。';
+  });
+}
+// 連續播放時，由播放時間推算目前是哪一段
+function playingPart() {
+  if (track === null || track >= 0) return track;
+  const g = current.guide, at = player.currentTime * BYTES_PER_SECOND;
+  let i = g.parts.length - 1;
+  while (i > 0 && partStart(g, i) > at) i--;
+  return i;
+}
+function showPlaying() {
+  const on = track !== null && !player.paused, now = on ? playingPart() : null;
+  $('playall').textContent = on && track === -1 ? '⏸ 暫停' : '▶ 全部連續播放';
+  $('playing').textContent = on ? `播放中：${current.guide.parts[now].title}` : '';
+  document.querySelectorAll('.part').forEach((card, i) => {
+    const b = card.querySelector('.play');
+    b.hidden = !audioData;
+    b.textContent = on && track === i ? '⏸ 暫停' : `▶ 播放這段（${b.dataset.time}）`;
+    card.classList.toggle('now', on && now === i);
+  });
+}
+$('playall').onclick = () => toggleTrack(-1);
+for (const name of ['play', 'pause', 'ended', 'timeupdate']) player.addEventListener(name, showPlaying);
 async function showAudio(p) {
   unloadAudio();
-  player.hidden = $('remove').hidden = $('download').hidden = true;
+  player.hidden = $('remove').hidden = $('download').hidden = $('playall').hidden = true;
   $('audiobox').hidden = !p.guide;
   if (!p.guide) return;
   $('audiostate').textContent = '正在檢查語音檔…';
@@ -143,7 +184,7 @@ async function showAudio(p) {
   try { saved = await store('readonly', (s) => s.get(audioKey(p))); } catch { /* 當作沒下載 */ }
   if (current !== p) return;
   if (saved) return loadAudio(p, saved);
-  $('audiostate').textContent = '還沒下載。請在有網路時先下載，之後就能離線聽。';
+  $('audiostate').textContent = '還沒下載。請在有網路時先下載，之後就能離線聽，也可以一段一段選來播放。';
   $('download').textContent = `下載語音（${megabytes(p.guide.audio.bytes)}）`;
   $('download').hidden = false;
 }
@@ -156,7 +197,10 @@ $('download').onclick = async () => {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const buffer = await res.arrayBuffer();
     if (buffer.byteLength !== a.bytes) throw new Error('檔案不完整');
-    await store('readwrite', (s) => s.put(buffer, audioKey(p)));
+    await store('readwrite', (s) => {
+      for (let v = 1; v < a.version; v++) s.delete(`${p.id}-v${v}`); // 換新版時刪掉舊語音
+      return s.put(buffer, audioKey(p));
+    });
     navigator.storage?.persist?.().catch(() => {});
     log(`語音下載完成：${p.name}`);
     if (current === p) loadAudio(p, buffer);
@@ -175,7 +219,9 @@ $('remove').onclick = async () => {
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* 舊版系統沒有 */ }
 player.onplay = () => {
   if (!('mediaSession' in navigator)) return;
-  navigator.mediaSession.metadata = new MediaMetadata({ title: current.name, artist: '希瓦離線導覽' });
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title: track >= 0 ? current.guide.parts[track].title : current.name, artist: '希瓦離線導覽', album: current.name
+  });
   navigator.mediaSession.setActionHandler('play', () => player.play());
   navigator.mediaSession.setActionHandler('pause', () => player.pause());
 };
@@ -201,14 +247,23 @@ document.addEventListener('visibilitychange', () => {
 // ---------- 景點頁 ----------
 function card(title, ...children) { const c = el('div', '', 'card'); c.append(el('h2', title), ...children); return c; }
 function list(items) { const u = el('ul'); u.append(...items); return u; }
+function partCard(part) {
+  const play = el('button', '', 'play primary wide'), more = el('details');
+  const seconds = Math.round(part.bytes / BYTES_PER_SECOND);
+  play.dataset.time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  play.hidden = true;
+  play.onclick = () => toggleTrack(current.guide.parts.indexOf(part));
+  more.append(el('summary', '看文字'), ...part.text.map((t) => el('p', t)));
+  const c = card(part.title, el('p', part.where, 'note'), play, more);
+  c.classList.add('part');
+  return c;
+}
 function guideCards(g) {
   const facts = el('dl');
   g.facts.forEach(([k, v]) => facts.append(el('dt', k), el('dd', v)));
-  const look = g.look.map(([k, v]) => { const li = el('li'); li.append(el('strong', `${k}：`), v); return li; });
   const links = g.sources.map(([k, url]) => { const li = el('li'), a = el('a', k); a.href = url; a.target = '_blank'; a.rel = 'noopener'; li.append(a); return li; });
   return [
-    card('一句話重點', el('p', g.summary)), card('基本資料', facts), card('現場看什麼', list(look)),
-    card('歷史故事', ...g.story.map((t) => el('p', t))),
+    el('p', '看到哪裡，就選哪一段，不用照順序。', 'note'), ...g.parts.map(partCard), card('基本資料', facts),
     card('資料來源', list(links), el('p', `查詢日期：${g.checked}。開啟連結需要網路。`, 'note'))
   ];
 }

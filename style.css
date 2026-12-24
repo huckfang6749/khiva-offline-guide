@@ -40,6 +40,8 @@ audio { width: 100%; margin: 6px 0; }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0; }
 dt { color: var(--muted); } dd { margin: 0; }
 ul { margin: 0; padding-left: 1.2em; } li { margin: 6px 0; }
+.part.now { outline: 3px solid var(--accent); }
+.part summary { padding-top: 10px; color: var(--accent); }
 a { color: var(--accent); }
 summary { min-height: 44px; cursor: pointer; }
 pre { font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
