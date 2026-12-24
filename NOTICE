@@ -1,0 +1,9 @@
+景點座標
+  Overture Maps Foundation, release 2026-12-16.0, buildings
+  含 © OpenStreetMap contributors 的資料，授權 ODbL 1.0
+  https://overturemaps.org  https://www.openstreetmap.org/copyright
+
+語音檔 audio/*.mp3
+  以 MeloTTS 中文模型合成（MIT License，MyShell.ai）
+  https://github.com/myshell-ai/MeloTTS
+  模型取自 npm 套件 @3sln/donki-lle-voice-zh 0.1.1（MIT），以 sherpa-onnx（Apache-2.0）執行

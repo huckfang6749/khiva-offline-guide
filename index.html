@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>希瓦離線導覽</title>
+  <meta name="theme-color" content="#0a66d8">
+  <meta name="apple-mobile-web-app-title" content="希瓦導覽">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><h1>希瓦離線導覽</h1><span id="net" role="status"></span></header>
+  <main>
+    <p id="ready" class="note" role="status">正在準備離線檔案…</p>
+
+    <section id="home">
+      <div class="card">
+        <h2>最近的景點</h2>
+        <button id="locate" class="primary wide">開始定位</button>
+        <button id="simulate" class="plain wide">不在希瓦？用模擬位置試試</button>
+        <p id="gps" class="note" role="status">按「開始定位」，手機詢問時請選「允許」。</p>
+        <div id="nearby" class="list"></div>
+      </div>
+      <div class="card">
+        <h2>自己選景點</h2>
+        <div id="all" class="list"></div>
+      </div>
+      <details class="card">
+        <summary>測試紀錄</summary>
+        <p class="note">不含你的座標。測完後可以複製，貼回來給我看。</p>
+        <pre id="log"></pre>
+        <button id="copy">複製測試紀錄</button>
+        <button id="clear" class="plain">清除</button>
+      </details>
+    </section>
+
+    <section id="detail" hidden>
+      <button id="back" class="plain">‹ 回景點清單</button>
+      <h2 id="title" class="big" tabindex="-1"></h2>
+      <p id="local" class="note"></p>
+      <div id="audiobox" class="card">
+        <h2>語音導覽</h2>
+        <p id="audiostate" class="note" role="status"></p>
+        <button id="download" class="primary wide" hidden></button>
+        <audio id="player" controls preload="metadata" hidden></audio>
+        <button id="remove" class="plain" hidden>刪除語音檔</button>
+      </div>
+      <div id="body"></div>
+    </section>
+  </main>
+  <script src="places.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
