@@ -4,6 +4,7 @@
   https://overturemaps.org  https://www.openstreetmap.org/copyright
 
 語音檔 audio/*.mp3
-  以 MeloTTS 中文模型合成（MIT License，MyShell.ai）
-  https://github.com/myshell-ai/MeloTTS
-  模型取自 npm 套件 @3sln/donki-lle-voice-zh 0.1.1（MIT），以 sherpa-onnx（Apache-2.0）執行
+  以 Kokoro-82M v1.1-zh 模型合成（Apache License 2.0，hexgrad），聲音編號 77
+  https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh
+  模型檔取自 sherpa-onnx（Apache-2.0）的 kokoro-multi-lang-v1_1
+  https://github.com/k2-fsa/sherpa-onnx
