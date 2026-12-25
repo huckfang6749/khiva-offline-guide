@@ -4,7 +4,8 @@
   https://overturemaps.org  https://www.openstreetmap.org/copyright
 
 語音檔 audio/*.mp3
-  以 Kokoro-82M v1.1-zh 模型合成（Apache License 2.0，hexgrad），聲音編號 77
-  https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh
-  模型檔取自 sherpa-onnx（Apache-2.0）的 kokoro-multi-lang-v1_1
-  https://github.com/k2-fsa/sherpa-onnx
+  以 BreezyVoice 模型合成（Apache License 2.0，MediaTek Research）
+  https://huggingface.co/MediaTek-Research/BreezyVoice
+  使用 gnehs 轉換的 ONNX 版（Apache-2.0）與其內建女聲 female_zh
+  （以 Qwen3-TTS 設計的合成聲音，不是真人錄音）
+  https://huggingface.co/gnehs/BreezyVoice-ONNX
