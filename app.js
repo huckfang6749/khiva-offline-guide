@@ -188,31 +188,85 @@ async function showAudio(p) {
   $('download').textContent = `下載語音（${megabytes(p.guide.audio.bytes)}）`;
   $('download').hidden = false;
 }
+async function downloadAudio(p, signal) {
+  const a = p.guide.audio;
+  const res = await fetch(`${a.url}?v=${a.version}`, { signal });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const buffer = await res.arrayBuffer();
+  if (buffer.byteLength !== a.bytes) throw new Error('檔案不完整');
+  await store('readwrite', (s) => {
+    for (let v = 1; v < a.version; v++) s.delete(`${p.id}-v${v}`); // 換新版時刪掉舊語音
+    return s.put(buffer, audioKey(p));
+  });
+  navigator.storage?.persist?.().catch(() => {});
+  log(`語音下載完成：${p.name}`);
+  if (current === p && !audioData) loadAudio(p, buffer);
+}
 $('download').onclick = async () => {
-  const p = current, a = p.guide.audio;
+  const p = current;
   if (!navigator.onLine) { $('audiostate').textContent = '現在沒有網路，無法下載。連上網路後再按一次。'; return; }
   $('download').disabled = true; $('audiostate').textContent = '下載中，請不要關掉畫面…';
   try {
-    const res = await fetch(`${a.url}?v=${a.version}`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const buffer = await res.arrayBuffer();
-    if (buffer.byteLength !== a.bytes) throw new Error('檔案不完整');
-    await store('readwrite', (s) => {
-      for (let v = 1; v < a.version; v++) s.delete(`${p.id}-v${v}`); // 換新版時刪掉舊語音
-      return s.put(buffer, audioKey(p));
-    });
-    navigator.storage?.persist?.().catch(() => {});
-    log(`語音下載完成：${p.name}`);
-    if (current === p) loadAudio(p, buffer);
+    await downloadAudio(p);
+    showAll();
   } catch (err) {
     log(`語音下載失敗：${err.message || err.name}`);
     if (current === p) $('audiostate').textContent = err.name === 'QuotaExceededError' ? '手機空間不足，無法存語音檔。' : '下載沒有完成，請檢查網路後再按一次。';
   } finally { $('download').disabled = false; }
 };
+
+// ---------- 全部下載 ----------
+let batch = null; // 正在全部下載時，用來停止
+async function missingAudio() {
+  const keys = new Set(await store('readonly', (s) => s.getAllKeys()));
+  return PLACES.filter((p) => p.guide && !keys.has(audioKey(p)));
+}
+const totalBytes = (places) => places.reduce((sum, p) => sum + p.guide.audio.bytes, 0);
+// message 是剛下載完的結果（停止、失敗），顯示在按鈕上方
+async function showAll(message) {
+  if (batch) return;
+  let todo;
+  try { todo = await missingAudio(); } catch {
+    $('allstate').textContent = '讀不到手機裡的語音檔。請關掉再重開一次。';
+    return;
+  }
+  if (batch) return;
+  const total = PLACES.filter((p) => p.guide).length;
+  $('downloadall').hidden = !todo.length;
+  $('downloadall').textContent = `下載全部語音（${todo.length} 個景點，${megabytes(totalBytes(todo))}）`;
+  $('allstate').textContent = message || (todo.length
+    ? `已下載 ${total - todo.length} / ${total} 個景點。請在有網路時下載。`
+    : `✓ ${total} 個景點的語音都在手機裡，可以離線播放。`);
+}
+$('downloadall').onclick = async () => {
+  if (batch) { batch.abort(); return; }
+  if (!navigator.onLine) { $('allstate').textContent = '現在沒有網路，無法下載。連上網路後再按一次。'; return; }
+  const running = batch = new AbortController();
+  $('downloadall').textContent = '停止下載';
+  let failed = 0, full = false;
+  try {
+    const todo = await missingAudio();
+    for (const [i, p] of todo.entries()) {
+      if (running.signal.aborted) break;
+      $('allstate').textContent = `下載中 ${i + 1} / ${todo.length}：${p.name}。請不要關掉畫面…`;
+      try { await downloadAudio(p, running.signal); } catch (err) {
+        if (running.signal.aborted) break;
+        log(`語音下載失敗：${p.name}，${err.message || err.name}`);
+        if (err.name === 'QuotaExceededError') { full = true; break; }
+        failed += 1;
+      }
+    }
+  } catch { failed += 1; }
+  batch = null;
+  showAll(full ? '手機空間不足，沒有下載完。清出空間後再按一次。'
+    : running.signal.aborted ? '已停止下載。下載好的景點會保留。'
+      : failed ? `有 ${failed} 個沒有下載成功。請檢查網路後再按一次。` : '');
+};
 $('remove').onclick = async () => {
   const p = current;
   try { await store('readwrite', (s) => s.delete(audioKey(p))); } catch { $('audiostate').textContent = '刪除失敗，請再試一次。'; return; }
   if (current === p) showAudio(p);
+  showAll();
 };
 
 // 靜音鍵打開時也要有聲音
@@ -282,3 +336,4 @@ $('back').onclick = () => { location.hash = ''; };
 addEventListener('hashchange', route);
 $('all').append(...PLACES.map((p) => placeButton(p)));
 route();
+showAll();
