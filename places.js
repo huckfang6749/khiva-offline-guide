@@ -1,4 +1,4 @@
-// 座標：Overture Maps 2026-12-16 版建築輪廓的中心點（授權見 NOTICE）；庫尼亞阿克沒有可用的輪廓，用英文維基百科的座標
+// 座標：Overture Maps 2026-12-16 版建築輪廓的中心點（授權見 NOTICE）；庫尼亞阿克和努魯拉拜宮殿沒有可用的輪廓，用維基百科的座標
 const PLACES = [
   {
     id: 'kalta-minor', name: '卡爾塔米諾宣禮塔', local: 'Kalta Minor', lat: 41.37835, lon: 60.35798,
@@ -448,6 +448,58 @@ const PLACES = [
   { id: 'east-gate', name: '東門', local: 'Polvon Darvoza', lat: 41.37717, lon: 60.36218 },
   { id: 'south-gate', name: '南門', local: 'Tosh Darvoza', lat: 41.37486, lon: 60.3597 },
   { id: 'north-gate', name: '北門', local: 'Bog‘cha Darvoza', lat: 41.38161, lon: 60.36123 },
+  {
+    id: 'nurullaboy', name: '努魯拉拜宮殿', local: 'Nurullaboy Saroyi', lat: 41.38206, lon: 60.35616,
+    guide: {
+      facts: [['位置', '內城西北邊，城牆外面'], ['建造年代', '有 1904 到 1912、1906 到 1912 年兩種常見說法'], ['下令興建的人', '穆罕默德・拉希姆汗二世'], ['整個園區', '約 186 公尺乘 143 公尺'], ['接待大廳', '一層樓，7 個房間']],
+      parts: [
+        { title: '先聽這段：城外的新王宮', where: '在哪裡聽都可以', bytes: 0, text: [
+          '這裡是努魯拉拜宮殿，當地叫做努魯拉拜薩羅伊。薩羅伊就是宮殿的意思。',
+          '它在內城西北邊的城牆外面。當時內城裡已經沒有空地，新王宮只好蓋到城外。',
+          '下令興建的是穆罕默德・拉希姆汗二世，是為兒子伊斯凡迪亞爾蓋的。這裡把傳統的希瓦建築和歐洲風格混在一起。'
+        ] },
+        { title: '名字：商人的花園', where: '在大門外面', bytes: 0, text: [
+          '為什麼叫努魯拉拜？這塊地原本是一座花園，主人是一位有錢的商人，名字就叫努魯拉拜。',
+          '可汗向他買花園，他答應了，但是有一個條件：蓋好的宮殿要用他的名字。',
+          '可汗同意了。所以直到今天，大家還是用這位商人的名字稱呼這座王宮。'
+        ] },
+        { title: '大門和高牆：像一座小城', where: '看到帶塔樓的高牆時', bytes: 0, text: [
+          '如果你看到一道高牆，上面有一座座小塔樓，這就是王宮的圍牆。有資料寫，牆高大約 7 公尺半。',
+          '王宮本身有四個院子，還有門房、僕人住的房間，以及一座經學院。',
+          '有資料說，以前要從南邊過一座架在水渠上的小橋，才能走進大門。'
+        ] },
+        { title: '接待大廳：歐洲風格的房子', where: '在有大窗戶的一層樓房子前', bytes: 0, text: [
+          '如果你看到一棟只有一層樓、窗戶又高又大的房子，前後有涼廊，那就是接待大廳。它是用來接待外國客人的。',
+          '外牆用光滑的磚塊和藍綠色的磁磚，排成像棋盤一樣的圖案。',
+          '有資料說，希瓦的首相特地到莫斯科請教建築師。蓋房子的磚也是專門燒製的，屋頂鋪的是薄鐵皮。'
+        ] },
+        { title: '大廳裡面：暖爐和吊燈', where: '走進大廳以後', bytes: 0, text: [
+          '如果你走進大廳，先抬頭看天花板。牆上和天花板有雕花的灰泥，加上金色和彩色的裝飾。',
+          '再找找貼著磁磚的高大暖爐。這些暖爐是從俄國拆成零件運來的。大廳裡還裝了電燈吊燈，靠一部小發電機點亮，在當時的希瓦很新奇。',
+          '腳下的木頭拼花地板，還有高高的門窗，是住在希瓦汗國的德國門諾派教徒做的。'
+        ] },
+        { title: '花園和經學院', where: '走到花園或院子裡', bytes: 0, text: [
+          '王宮旁邊是花園，同樣用有塔樓的高牆圍起來。資料寫，花園中間有一個八角形的水池。',
+          '園區裡的經學院大門朝東，外牆用磚塊和磁磚裝飾，裡面有清真寺、教室和學生房間。',
+          '這裡在近年整修過，開放的房間和展覽可能會變動，以現場為準。'
+        ] },
+        { title: '歷史故事：最後的可汗們', where: '找個陰涼的地方慢慢聽', bytes: 0, text: [
+          '這一段說王宮主人的結局。伊斯凡迪亞爾汗在 1910 年即位，1912 年蓋好了接待大廳。',
+          '當時希瓦內部很不安定。1918 年，土庫曼部落的首領朱奈德汗掌握了大權，伊斯凡迪亞爾汗就在這座王宮裡被處死。',
+          '1920 年希瓦汗國結束。王宮後來做過政府辦公室、文化教育場所和博物館。'
+        ] }
+      ],
+      sources: [
+        ['Wikipedia：Nurullabai Palace', 'https://en.wikipedia.org/wiki/Nurullabai_Palace'],
+        ['維基百科烏茲別克文版：Nurullaboy saroyi', 'https://uz.wikipedia.org/wiki/Nurullaboy_saroyi'],
+        ['Uzbekistan Travel', 'https://uzbekistan.travel/en/o/nurullabay-palace/'],
+        ['OrexCA', 'https://www.orexca.com/uzbekistan/khiva/palace_nurullah_bai.htm'],
+        ['Wikipedia：Isfandiyar Khan', 'https://en.wikipedia.org/wiki/Isfandiyar_Khan']
+      ],
+      checked: '2026-12-31',
+      audio: { url: 'audio/nurullaboy.mp3', version: 0, bytes: 0 }
+    }
+  },
   {
     id: 'sayid-alauddin', name: '賽德・阿拉烏丁陵墓', local: 'Sayyid A’louddin maqbarasi', lat: 41.37782, lon: 60.35858,
     guide: {
